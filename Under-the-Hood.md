@@ -18,7 +18,13 @@ would be represented by a 2-by-4 matrix. In the case that only some of the terms
 Sums are represented as by a column in a matrix so addition is accomplished by horizontal concatenation of matrices. Of course, some care must be taken to ensure that all column vectors being concatenated are of the same length. Such a situation would arise when products of Chebyshev polynomials are added to single Chebyshev polynomials or to products with fewer terms. In such a case, the products with fewer terms is padded with factors of T_0 to make the column vector lengths equal. When T_0 is used for padding or to represent a number, the symbol is set to the letter 'A', which is reserved for this purpose.
 
 ## simplify
-As noted in Usage, the simplify method utilizes the recurrence relation
+The simplify method utilizes the recurrence relation
+
+![](http://mathurl.com/l4xbshu.png)
+
+recursively to reduce a product of two Chebyshev polynomials of the same symbol to a sum of single Chebyshev polynomials.
+
+Terms in a sum are parsed out and treated individually. If there are more than two terms in the product, it must be decided from which end application of the recurrence relation will proceed. To this end, a binary tree of the product is constructed using the ```tree``` method. Columns of the matrix produced by ```tree``` are used as inputs to the ```mask``` method which picks out two Chebyshev objects to process. The output of the ```simp``` method, which simply applies the recurrence relation to two Chebyshev objects, is multiplied by the remaining terms in the product, and then moves on to the next term in the sum. Each pass reduces the number of Chebyshev polynomials in the product by one until the sum consists only of single Chebyshev polynomials. 
 
 ## combine (private)
 The private method combine identifies and combines like terms in a sum. It can identify terms consisting of a product of several Chebyshev polynomials of different variables.
@@ -71,4 +77,3 @@ which with the help of the ```mask``` method leads to the order of operations
 ```
 simplify(T_4(x)*simplify(T_2(x)*T_3(x)))
 ```
-
