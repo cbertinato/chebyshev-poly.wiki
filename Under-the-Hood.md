@@ -17,6 +17,9 @@ would be represented by a 2-by-4 matrix. In the case that only some of the terms
 ## horzcat
 Sums are represented as by a column in a matrix so addition is accomplished by horizontal concatenation of matrices. Of course, some care must be taken to ensure that all column vectors being concatenated are of the same length. Such a situation would arise when products of Chebyshev polynomials are added to single Chebyshev polynomials or to products with fewer terms. In such a case, the products with fewer terms is padded with factors of T_0 to make the column vector lengths equal. When T_0 is used for padding or to represent a number, the symbol is set to the letter 'A', which is reserved for this purpose.
 
+## simplify
+As noted in Usage, the simplify method utilizes the recurrence relation
+
 ## combine (private)
 The private method combine identifies and combines like terms in a sum. It can identify terms consisting of a product of several Chebyshev polynomials of different variables.
 
@@ -34,3 +37,38 @@ are
 983320
 ```
 Then the list of hashes is used to combine like terms by identifying terms in the sum with equal hashes. The coefficients of those terms are added and a new Chebyshev object is constructed for each unique term in the sum.
+
+## sort (private)
+The overloaded sort method sorts Chebyshev objects by their symbols.
+
+## mask (private)
+The private mask method produces sub-products according to the given mask vector. For example, 
+```
+>> E
+ans = T_2(x)*T_3(x)*T_4(x)*T_5(x)
+>> E.mask([0 1 0 1])
+ans = 
+T_3(x)*T_5(x)
+```
+
+## tree (private)
+The private tree method constructs a binary tree from a product of Chebyshev objects of like symbol. It does so by first sorting the product in order to group all Chebyshev objects of the same symbol. The binary tree is represented by a matrix in which the row indicates a term in the product. Working from left to right (or up the tree), the non-zero entries in a column indicate which terms are simplified. For example, there tree associated with the product
+
+T_2(x)*T_3(x)*T_4(x)
+
+is
+
+```
+ans = 
+      
+    1    0    0    0
+    1    0    0    0   
+    0    1    0    0
+```
+
+which with the help of the ```mask``` method leads to the order of operations
+
+```
+simplify(T_4(x)*simplify(T_2(x)*T_3(x)))
+```
+
